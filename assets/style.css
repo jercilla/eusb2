@@ -127,6 +127,12 @@ main { max-width: var(--max); margin: 0 auto; padding: 1rem; }
 .azal-lerro { color: var(--muted); padding: .12rem 0; }
 .azal-mota { margin-top: .6rem; font-size: .75rem; color: var(--muted); opacity: .8; }
 
+/* ---- galdera-oina: ID + akatsa jakinarazi ---- */
+.q-foot { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--border); }
+.q-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem; color: var(--muted); background: var(--surface-2); padding: .12rem .45rem; border-radius: 6px; }
+.q-report { margin-left: auto; font-size: .78rem; color: var(--muted); text-decoration: none; }
+.q-report:hover { color: var(--bad); text-decoration: underline; }
+
 /* ---- emaitza-pantaila ---- */
 .emaitza-card { text-align: center; padding: 2rem 1.1rem; }
 .emaitza-marka { font-size: 3rem; }

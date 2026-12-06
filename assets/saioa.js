@@ -7,6 +7,8 @@
 
   const A = global.ADITZAK || { mailak: [], pertsonak: {} };
   const B = global.ARIKETAK || [];
+  const ZUZ = global.ZUZENKETAK || {};     // akatsen zuzenketak (ID bidez)
+  const REPO = "jercilla/eusb2";            // GitHub repo-a (akatsak jakinarazteko)
   const GAP = "⟨___⟩";
 
   // ---- utils ----
@@ -40,6 +42,21 @@
     return `${h.pertsona} · ${DENB[h.denbora] || h.denbora}`;
   }
 
+  // ---- ID eta akatsen jakinarazpena ----
+  const sanId = (s) => String(s).replace(/[^a-z0-9]+/gi, "-").replace(/(^-|-$)/g, "").toLowerCase();
+  function erreportaUrl(q) {
+    const title = `Akatsa: ${q.id}`;
+    const body = [
+      `**ID:** ${q.id}`, `**Mota:** ${q.mota}`,
+      `**Galdera:** ${q.testua}`,
+      `**Aukerak:** ${q.aukerak.join(", ")}`,
+      `**Zuzena (appak):** ${q.zuzena}`,
+      "", "**Zer dago gaizki?**", ""
+    ].join("\n");
+    return `https://github.com/${REPO}/issues/new?labels=akatsa`
+      + `&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
   // ---- A mota: forma aukeratu ----
   function sortuFormaGaldera(mailak) {
     const m = pick(mailak);
@@ -47,6 +64,9 @@
     const ad = pick(m.aditzak);
     const p = rnd(ad.formak.length);
     const zuzena = ad.formak[p];
+
+    const id = "A-" + sanId(m.id + "-" + ad.aditza + "-" + p);
+    if (ZUZ[id] && ZUZ[id].kendu) return null;   // baztertua
 
     // distraktoreak: aditz bereko beste pertsonak (sinesgarriak).
     const besteak = [];
@@ -61,13 +81,16 @@
       return `<b>${esc(f)}</b> → <b>${esc(pert[i])}</b> (ez <b>${esc(pert[p])}</b>).`;
     });
 
-    return {
-      mota: "A", mailaId: m.id, mailaIzena: m.izena,
+    const q = {
+      id, mota: "A", mailaId: m.id, mailaIzena: m.izena,
+      testua: `${ad.aditza} · ${m.paradigma} · ${DENB[m.denbora] || m.denbora} · ${pert[p]}`,
       galdera: `Osatu <i>${esc(ad.aditza)}</i> aditza — ${esc(m.paradigma)}, ${DENB[m.denbora] || m.denbora}:`,
       azpia: `<span class="pert-nabari">${esc(pert[p])}</span> → ?`,
       aukerak, zuzena,
       azalpena: { ok: okTxt, oker: okerTxt, mota: `A mota · ${esc(m.izena)}` }
     };
+    q.erreporta = erreportaUrl(q);
+    return q;
   }
 
   // ---- B mota: esaldiko hutsunea ----
@@ -75,32 +98,48 @@
     return esc(esaldia).replace(esc(GAP), '<span class="hutsunea">____</span>');
   }
   function sortuEsaldiGaldera(item) {
-    const okerrak = (item.aukerak || []).filter(o => o !== item.zuzena).map(o => {
+    const z = ZUZ[item.id] || {};              // zuzenketak aplikatu
+    const zuzena = z.zuzena || item.zuzena;
+    const esaldia = z.esaldia || item.esaldia;
+    const aukerak = item.aukerak.slice();
+    if (zuzena && aukerak.indexOf(zuzena) < 0) aukerak.push(zuzena);  // zuzena beti aukeretan
+
+    const okerrak = aukerak.filter(o => o !== zuzena).map(o => {
       const g = glosa(o);
       return g ? `<b>${esc(o)}</b> → ${g}.` : `<b>${esc(o)}</b>: ez da forma egokia testuinguru honetan.`;
     });
-    const gZ = glosa(item.zuzena);
-    return {
-      mota: "B", mailaId: "esaldiak", mailaIzena: "Esaldiak",
+    const gZ = glosa(zuzena);
+    const q = {
+      id: item.id, mota: "B", mailaId: "esaldiak", mailaIzena: "Esaldiak",
+      testua: esaldia.replace(GAP, "____"),
       galdera: "Aukeratu hutsunea betetzen duen forma:",
-      azpia: `<span class="esaldi">${esaldiHTML(item.esaldia)}</span>`,
-      aukerak: shuffle(item.aukerak.slice()), zuzena: item.zuzena,
+      azpia: `<span class="esaldi">${esaldiHTML(esaldia)}</span>`,
+      aukerak: shuffle(aukerak), zuzena: zuzena,
       azalpena: {
-        ok: `<b>${esc(item.zuzena)}</b> da zuzena${gZ ? " (" + gZ + ")" : ""}.`,
+        ok: `<b>${esc(zuzena)}</b> da zuzena${gZ ? " (" + gZ + ")" : ""}.`,
         oker: okerrak,
         mota: item.iturria ? `B mota · ${esc(item.iturria)}` : "B mota"
       }
     };
+    q.erreporta = erreportaUrl(q);
+    return q;
   }
 
   // ---- saioa osatu: A eta B nahastuta ----
   function sortuSaioa(n, mailak) {
     mailak = (mailak && mailak.length) ? mailak : (A.mailak || []);
     const galderak = [];
-    const bItems = shuffle(B);
+    // B: baztertutakoak (kendu) kanpoan
+    const bItems = shuffle(B.filter(it => !(ZUZ[it.id] && ZUZ[it.id].kendu)));
     const bKop = Math.min(Math.round(n * 0.4), bItems.length);  // ~% 40 B (eskuragarri bada)
     for (let i = 0; i < bKop; i++) galderak.push(sortuEsaldiGaldera(bItems[i]));
-    while (galderak.length < n && mailak.length) galderak.push(sortuFormaGaldera(mailak));
+    // A: osatu arte; kendutako galderak saihestu (berriz saiatu)
+    let aldaketak = 0;
+    while (galderak.length < n && mailak.length && aldaketak < n * 30) {
+      const q = sortuFormaGaldera(mailak);
+      aldaketak++;
+      if (q) galderak.push(q);
+    }
     return shuffle(galderak).slice(0, n);
   }
 
@@ -169,6 +208,15 @@
 
       const feedback = el("div", "feedback");
       c.appendChild(feedback);
+
+      // oina: ID ikusgai + akatsa jakinarazteko esteka
+      const qfoot = el("div", "q-foot");
+      qfoot.appendChild(el("span", "q-id", "#" + q.id));
+      const rep = el("a", "q-report", "⚑ Akatsa jakinarazi");
+      rep.href = q.erreporta; rep.target = "_blank"; rep.rel = "noopener";
+      qfoot.appendChild(rep);
+      c.appendChild(qfoot);
+
       host.appendChild(c);
 
       let erantzunda = false;
@@ -218,5 +266,5 @@
     erakutsi();
   }
 
-  global.EUSsaio = { martxanJarri, sortuSaioa, INDEX };
+  global.EUSsaio = { martxanJarri, sortuSaioa, sortuEsaldiGaldera, sortuFormaGaldera, INDEX };
 })(window);

@@ -11,7 +11,7 @@ Esaldia 'template' edo 'questionText'-etik hartzen da, hutsunea nabarmenduta.
 
 python3 -I tools/pick_verb_blanks.py  [galderak_dir]  [out_js]
 """
-import json, os, re, sys, glob
+import json, os, re, sys, glob, hashlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.dirname(HERE)
@@ -147,7 +147,10 @@ def main():
                 if key in seen:
                     continue
                 seen.add(key)
+                # ID egonkorra (edukian oinarritua): akatsak errazago jakinarazteko.
+                h = hashlib.md5((sent + "|" + correct).encode("utf-8")).hexdigest()[:5]
                 items.append({
+                    "id": "B-" + h,
                     "esaldia": sent,
                     "aukerak": opts,
                     "zuzena": correct,
