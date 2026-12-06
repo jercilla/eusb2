@@ -26,6 +26,11 @@
   function getParadigma() { try { return localStorage.getItem(PKEY) || "dena"; } catch (e) { return "dena"; } }
   function setParadigma(p) { try { localStorage.setItem(PKEY, p); } catch (e) {} }
 
+  // hika (hi/hik/hiri) sartu? Lehenetsia: ez (zailtasun gehigarria).
+  const HKEY = "eus.hika";
+  function getHika() { try { return localStorage.getItem(HKEY) === "1"; } catch (e) { return false; } }
+  function setHika(v) { try { localStorage.setItem(HKEY, v ? "1" : "0"); } catch (e) {} }
+
   // ---- sparkline (bilakaera) ----
   function sparkline(ehunekoak) {
     const W = 260, H = 54, pad = 4;
@@ -67,6 +72,15 @@
       chips.appendChild(b);
     });
     chooser.appendChild(chips);
+
+    // hika aukera (hi/hik/hiri) — lehenetsia itzalita
+    const hikaRow = el("label", "toggle-row");
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = getHika();
+    cb.onchange = () => { setHika(cb.checked); };
+    hikaRow.appendChild(cb);
+    hikaRow.appendChild(el("span", null, "Hika sartu (hi · hik · hiri)"));
+    chooser.appendChild(hikaRow);
+
     host.appendChild(chooser);
 
     const hasi = el("button", "btn btn-primary btn-handi", "▶ Hasi saioa");
@@ -133,7 +147,7 @@
     const ruta = (location.hash || "#/hasiera").replace(/^#/, "");
     document.querySelectorAll(".nav-item").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + ruta));
     if (ruta === "/saioa") {
-      EUSsaio.martxanJarri(host, { n: 10, paradigma: getParadigma() });
+      EUSsaio.martxanJarri(host, { n: 10, paradigma: getParadigma(), hika: getHika() });
     } else {
       renderHasiera(host);
     }

@@ -11,6 +11,7 @@
   const MRK = global.MARKAK || {};          // esaldietako aztarnak (ID bidez)
   const REPO = "jercilla/eusb2";            // GitHub repo-a (akatsak jakinarazteko)
   const GAP = "⟨___⟩";
+  const HIKA = new Set(["hi", "hik", "hiri"]);   // 2. pertsona familiarra (aukerakoa)
   const NUM = {                             // pertsona → numeroa
     ni: "singularra", hi: "singularra", hura: "singularra", gu: "plurala",
     zu: "singularra", zuek: "plurala", haiek: "plurala",
@@ -103,19 +104,23 @@
   }
 
   // ---- A mota: forma aukeratu ----
-  function sortuFormaGaldera(mailak) {
+  function sortuFormaGaldera(mailak, hika) {
     const m = pick(mailak);
     const pert = A.pertsonak[m.paradigma] || [];
     const ad = pick(m.aditzak);
-    const p = rnd(ad.formak.length);
+    // pertsona onargarriak (hika kanpoan, aktibatu ezean)
+    const idxs = [];
+    ad.formak.forEach((f, i) => { if (hika || !HIKA.has((pert[i] || "").toLowerCase())) idxs.push(i); });
+    if (!idxs.length) return null;
+    const p = pick(idxs);
     const zuzena = ad.formak[p];
 
     const id = "A-" + sanId(m.id + "-" + ad.aditza + "-" + p);
     if (ZUZ[id] && ZUZ[id].kendu) return null;   // baztertua
 
-    // distraktoreak: aditz bereko beste pertsonak (sinesgarriak).
+    // distraktoreak: aditz bereko beste pertsona onargarriak (sinesgarriak).
     const besteak = [];
-    ad.formak.forEach((f, i) => { if (i !== p && f.toLowerCase() !== zuzena.toLowerCase() && besteak.indexOf(f) < 0) besteak.push(f); });
+    idxs.forEach(i => { const f = ad.formak[i]; if (i !== p && f.toLowerCase() !== zuzena.toLowerCase() && besteak.indexOf(f) < 0) besteak.push(f); });
     const distr = shuffle(besteak).slice(0, 3);
     const aukerak = shuffle([zuzena, ...distr]);
 
@@ -188,8 +193,8 @@
     return set;   // ["NOR","NOR-NORK","NOR-NORI-NORK"]
   }
 
-  // paradigma: string ("NOR"…) edo hutsa/"dena" = guztiak.
-  function sortuSaioa(n, paradigma) {
+  // paradigma: string ("NOR"…) edo hutsa/"dena" = guztiak. hika: hi/hik sartu (lehenetsia: ez).
+  function sortuSaioa(n, paradigma, hika) {
     const bat = paradigma && paradigma !== "dena";
     let mailak = A.mailak || [];
     if (bat) mailak = mailak.filter(m => m.paradigma === paradigma);
@@ -209,7 +214,7 @@
     // A: osatu arte; kendutako galderak saihestu (berriz saiatu)
     let aldaketak = 0;
     while (galderak.length < n && mailak.length && aldaketak < n * 30) {
-      const q = sortuFormaGaldera(mailak);
+      const q = sortuFormaGaldera(mailak, hika);
       aldaketak++;
       if (q) galderak.push(q);
     }
@@ -227,7 +232,7 @@
   function martxanJarri(host, opts) {
     opts = opts || {};
     const n = opts.n || 10;
-    const galderak = sortuSaioa(n, opts.paradigma);
+    const galderak = sortuSaioa(n, opts.paradigma, opts.hika);
     let idx = 0, zuzenak = 0;
 
     function amaieraPantaila() {

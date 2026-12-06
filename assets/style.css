@@ -90,6 +90,8 @@ main { max-width: var(--max); margin: 0 auto; padding: 1rem; }
   padding: .5rem .9rem; border-radius: 999px; font-weight: 600; font-size: .9rem; cursor: pointer; }
 .chip:active { transform: translateY(1px); }
 .chip-on { background: var(--brand); color: #fff; border-color: transparent; }
+.toggle-row { display: flex; align-items: center; gap: .5rem; margin-top: .9rem; font-size: .9rem; color: var(--muted); cursor: pointer; }
+.toggle-row input { width: 18px; height: 18px; accent-color: var(--brand); }
 
 .foot { text-align: center; margin: 1.5rem 0 .5rem; }
 
