@@ -115,6 +115,42 @@ window.ADITZAK = {
       aditzak: [
         { aditza: "*edun (zion)", formak: ["nion", "hion", "zion", "genion", "zenion", "zenioten", "zioten"] }
       ]
+    },
+    {
+      id: "lagun-nori-pl-oraina", maila: 11, paradigma: "NOR-NORI", denbora: "Oraina",
+      argibidea: "nor: haiek",
+      izena: "Aditz laguntzailea · NOR-NORI · Oraina (nor pl.)",
+      laburpena: "izan + nori, orainaldia (nor = haiek): niri zaizkit…",
+      aditzak: [
+        { aditza: "izan (zaizkio)", formak: ["zaizkit", "zaizkik", "zaizkio", "zaizkigu", "zaizkizu", "zaizkizue", "zaizkie"] }
+      ]
+    },
+    {
+      id: "lagun-nori-pl-lehena", maila: 12, paradigma: "NOR-NORI", denbora: "Lehena",
+      argibidea: "nor: haiek",
+      izena: "Aditz laguntzailea · NOR-NORI · Lehena (nor pl.)",
+      laburpena: "izan + nori, lehenaldia (nor = haiek): niri zitzaizkidan…",
+      aditzak: [
+        { aditza: "izan (zitzaizkion)", formak: ["zitzaizkidan", "zitzaizkian", "zitzaizkion", "zitzaizkigun", "zitzaizkizun", "zitzaizkizuen", "zitzaizkien"] }
+      ]
+    },
+    {
+      id: "lagun-norinornork-pl-oraina", maila: 13, paradigma: "NOR-NORI-NORK", denbora: "Oraina",
+      argibidea: "nor: haiek, nori: hari",
+      izena: "Aditz laguntzailea · NOR-NORI-NORK · Oraina (nor pl.)",
+      laburpena: "*edun + nori, orainaldia (nor = haiek, nori = hari): nik dizkiot…",
+      aditzak: [
+        { aditza: "*edun (dizkio)", formak: ["dizkiot", "dizkiok", "dizkio", "dizkiogu", "dizkiozu", "dizkiozue", "dizkiote"] }
+      ]
+    },
+    {
+      id: "lagun-norinornork-pl-lehena", maila: 14, paradigma: "NOR-NORI-NORK", denbora: "Lehena",
+      argibidea: "nor: haiek, nori: hari",
+      izena: "Aditz laguntzailea · NOR-NORI-NORK · Lehena (nor pl.)",
+      laburpena: "*edun + nori, lehenaldia (nor = haiek, nori = hari): nik nizkion…",
+      aditzak: [
+        { aditza: "*edun (zizkion)", formak: ["nizkion", "hizkion", "zizkion", "genizkion", "zenizkion", "zenizkioten", "zizkioten"] }
+      ]
     }
   ]
 };
