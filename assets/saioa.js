@@ -52,6 +52,18 @@
     return h ? `${h.pertsona} · ${DENB[h.denbora] || h.denbora}` : null;
   }
 
+  // Forma baten paradigma asmatu (B galderak iragazteko).
+  function paradigmaOf(forma) {
+    const f = (forma || "").toLowerCase();
+    if (/^(zitzai|zai)/.test(f)) return "NOR-NORI";               // zait, zaio, zitzaion…
+    if (/zki/.test(f) && /^[dznhg]i/.test(f)) return "NOR-NORI-NORK"; // dizkio, zizkien…
+    if (/^[dznhg]i(o|e)/.test(f)) return "NOR-NORI-NORK";         // dio, die, zion, zien, diote, zioten…
+    if (/^(d(it)?u|z(it)?u|geni?tu|genu|nitu|nu|hu|zeni)/.test(f)) return "NOR-NORK"; // *edun
+    const h = glosaObj(f);
+    if (h) return h.paradigma;
+    return "NOR";
+  }
+
   // Esaldia OSATUTA markatu: hutsunea erantzunarekin + aztarnak nabarmenduta.
   function markatu(esaldia, zuzena, denbInfo, userMarks) {
     let nodes = [];
@@ -114,10 +126,11 @@
       return `<b>${esc(f)}</b> → <b>${esc(pert[i])}</b> (ez <b>${esc(pert[p])}</b>).`;
     });
 
+    const arg = m.argibidea ? ` (${esc(m.argibidea)})` : "";
     const q = {
-      id, mota: "A", mailaId: m.id, mailaIzena: m.izena,
-      testua: `${ad.aditza} · ${m.paradigma} · ${DENB[m.denbora] || m.denbora} · ${pert[p]}`,
-      galdera: `Osatu <i>${esc(ad.aditza)}</i> aditza — ${esc(m.paradigma)}, ${DENB[m.denbora] || m.denbora}:`,
+      id, mota: "A", mailaId: m.id, mailaIzena: m.izena, paradigma: m.paradigma,
+      testua: `${ad.aditza} · ${m.paradigma}${m.argibidea ? " (" + m.argibidea + ")" : ""} · ${DENB[m.denbora] || m.denbora} · ${pert[p]}`,
+      galdera: `Osatu <i>${esc(ad.aditza)}</i> aditza — ${esc(m.paradigma)}${arg}, ${DENB[m.denbora] || m.denbora}:`,
       azpia: `<span class="pert-nabari">${esc(pert[p])}</span> → ?`,
       aukerak, zuzena,
       azalpena: { ok: okTxt, oker: okerTxt, mota: `A mota · ${esc(m.izena)}` }
@@ -168,11 +181,29 @@
   }
 
   // ---- saioa osatu: A eta B nahastuta ----
-  function sortuSaioa(n, mailak) {
-    mailak = (mailak && mailak.length) ? mailak : (A.mailak || []);
+  // Erabilgarri dauden paradigmak (aukeratzailerako).
+  function paradigmak() {
+    const set = [];
+    (A.mailak || []).forEach(m => { if (set.indexOf(m.paradigma) < 0) set.push(m.paradigma); });
+    return set;   // ["NOR","NOR-NORK","NOR-NORI-NORK"]
+  }
+
+  // paradigma: string ("NOR"…) edo hutsa/"dena" = guztiak.
+  function sortuSaioa(n, paradigma) {
+    const bat = paradigma && paradigma !== "dena";
+    let mailak = A.mailak || [];
+    if (bat) mailak = mailak.filter(m => m.paradigma === paradigma);
+    if (!mailak.length) mailak = A.mailak || [];
     const galderak = [];
-    // B: baztertutakoak (kendu) kanpoan
-    const bItems = shuffle(B.filter(it => !(ZUZ[it.id] && ZUZ[it.id].kendu)));
+    // B: baztertutakoak (kendu) kanpoan; paradigma hautatua bada, bat datozenak soilik
+    let bList = B.filter(it => !(ZUZ[it.id] && ZUZ[it.id].kendu));
+    if (bat) {
+      bList = bList.filter(it => {
+        const z = (ZUZ[it.id] && ZUZ[it.id].zuzena) || it.zuzena;
+        return paradigmaOf(z) === paradigma;
+      });
+    }
+    const bItems = shuffle(bList);
     const bKop = Math.min(Math.round(n * 0.4), bItems.length);  // ~% 40 B (eskuragarri bada)
     for (let i = 0; i < bKop; i++) galderak.push(sortuEsaldiGaldera(bItems[i]));
     // A: osatu arte; kendutako galderak saihestu (berriz saiatu)
@@ -196,8 +227,7 @@
   function martxanJarri(host, opts) {
     opts = opts || {};
     const n = opts.n || 10;
-    const mailak = opts.mailak;
-    const galderak = sortuSaioa(n, mailak);
+    const galderak = sortuSaioa(n, opts.paradigma);
     let idx = 0, zuzenak = 0;
 
     function amaieraPantaila() {
@@ -323,5 +353,5 @@
     erakutsi();
   }
 
-  global.EUSsaio = { martxanJarri, sortuSaioa, sortuEsaldiGaldera, sortuFormaGaldera, INDEX };
+  global.EUSsaio = { martxanJarri, sortuSaioa, sortuEsaldiGaldera, sortuFormaGaldera, paradigmak, paradigmaOf, INDEX };
 })(window);

@@ -7,8 +7,9 @@ window.ADITZAK = {
   modua: "Indikatiboa",
   // Pertsona-etiketak paradigma motaren arabera.
   pertsonak: {
-    "NOR":      ["ni", "hi", "hura", "gu", "zu", "zuek", "haiek"],
-    "NOR-NORK": ["nik", "hik", "hark", "guk", "zuk", "zuek", "haiek"]
+    "NOR":           ["ni", "hi", "hura", "gu", "zu", "zuek", "haiek"],
+    "NOR-NORK":      ["nik", "hik", "hark", "guk", "zuk", "zuek", "haiek"],
+    "NOR-NORI-NORK": ["nik", "hik", "hark", "guk", "zuk", "zuek", "haiek"]
   },
   // Mailak zailtasunaren arabera ordenatuta (maila: 1etik gorakoa).
   mailak: [
@@ -38,6 +39,7 @@ window.ADITZAK = {
     },
     {
       id: "trinko-nornork-oraina", maila: 3, paradigma: "NOR-NORK", denbora: "Oraina",
+      argibidea: "nor: hura",
       izena: "Aditz trinkoak · NOR-NORK · Oraina",
       laburpena: "Orainaldiko trinko iragankorrak (nor = hura): nik dakit…",
       aditzak: [
@@ -49,6 +51,7 @@ window.ADITZAK = {
     },
     {
       id: "trinko-nornork-lehena", maila: 4, paradigma: "NOR-NORK", denbora: "Lehena",
+      argibidea: "nor: hura",
       izena: "Aditz trinkoak · NOR-NORK · Lehena",
       laburpena: "Lehenaldiko trinko iragankorrak (nor = hura): nik nekien…",
       aditzak: [
@@ -60,6 +63,7 @@ window.ADITZAK = {
     },
     {
       id: "lagun-nornork-oraina", maila: 5, paradigma: "NOR-NORK", denbora: "Oraina",
+      argibidea: "nor: hura",
       izena: "Aditz laguntzailea · NOR-NORK · Oraina",
       laburpena: "*edun laguntzailea, orainaldia (nor = hura): nik dut…",
       aditzak: [
@@ -68,10 +72,29 @@ window.ADITZAK = {
     },
     {
       id: "lagun-nornork-lehena", maila: 6, paradigma: "NOR-NORK", denbora: "Lehena",
+      argibidea: "nor: hura",
       izena: "Aditz laguntzailea · NOR-NORK · Lehena",
       laburpena: "*edun laguntzailea, lehenaldia (nor = hura): nik nuen…",
       aditzak: [
         { aditza: "*edun", formak: ["nuen", "huen", "zuen", "genuen", "zenuen", "zenuten", "zuten"] }
+      ]
+    },
+    {
+      id: "lagun-norinornork-oraina", maila: 7, paradigma: "NOR-NORI-NORK", denbora: "Oraina",
+      argibidea: "nor: hura, nori: hari",
+      izena: "Aditz laguntzailea · NOR-NORI-NORK · Oraina",
+      laburpena: "*edun + nori, orainaldia (nor = hura, nori = hari): nik diot…",
+      aditzak: [
+        { aditza: "*edun (dio)", formak: ["diot", "diok", "dio", "diogu", "diozu", "diozue", "diote"] }
+      ]
+    },
+    {
+      id: "lagun-norinornork-lehena", maila: 8, paradigma: "NOR-NORI-NORK", denbora: "Lehena",
+      argibidea: "nor: hura, nori: hari",
+      izena: "Aditz laguntzailea · NOR-NORI-NORK · Lehena",
+      laburpena: "*edun + nori, lehenaldia (nor = hura, nori = hari): nik nion…",
+      aditzak: [
+        { aditza: "*edun (zion)", formak: ["nion", "hion", "zion", "genion", "zenion", "zenioten", "zioten"] }
       ]
     }
   ]

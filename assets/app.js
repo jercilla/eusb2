@@ -21,6 +21,11 @@
     gaiaEzarri(document.documentElement.getAttribute("data-gaia") === "iluna" ? "argia" : "iluna");
   }
 
+  // ---- paradigma hautatua (NOR / NOR-NORK / NOR-NORI-NORK / dena) ----
+  const PKEY = "eus.paradigma";
+  function getParadigma() { try { return localStorage.getItem(PKEY) || "dena"; } catch (e) { return "dena"; } }
+  function setParadigma(p) { try { localStorage.setItem(PKEY, p); } catch (e) {} }
+
   // ---- sparkline (bilakaera) ----
   function sparkline(ehunekoak) {
     const W = 260, H = 54, pad = 4;
@@ -47,10 +52,26 @@
     hero.appendChild(el("p", "hero-kicker", "Euskara B2.2 · Aditzak"));
     hero.appendChild(el("h1", "hero-izen", "Indikatiboa"));
     hero.appendChild(el("p", "hero-azpi", "Ariketa azkarrak, 10 galdera saioko. Aukeratu erantzuna eta ikusi azalpena."));
+    host.appendChild(hero);
+
+    // aukeratzailea: zer paradigma landu
+    const aukPar = getParadigma();
+    const chooser = el("div", "card");
+    chooser.appendChild(el("div", "card-izen", "Zer landu?"));
+    const chips = el("div", "chip-row");
+    const defs = [{ id: "dena", izen: "Dena" }].concat(
+      (global.EUSsaio.paradigmak() || []).map(p => ({ id: p, izen: p })));
+    defs.forEach(dd => {
+      const b = el("button", "chip" + (dd.id === aukPar ? " chip-on" : ""), esc(dd.izen));
+      b.onclick = () => { setParadigma(dd.id); renderHasiera(host); };
+      chips.appendChild(b);
+    });
+    chooser.appendChild(chips);
+    host.appendChild(chooser);
+
     const hasi = el("button", "btn btn-primary btn-handi", "▶ Hasi saioa");
     hasi.onclick = () => { location.hash = "#/saioa"; };
-    hero.appendChild(hasi);
-    host.appendChild(hero);
+    host.appendChild(hasi);
 
     // estatistika-txartelak
     const stats = el("div", "stat-grid");
@@ -112,7 +133,7 @@
     const ruta = (location.hash || "#/hasiera").replace(/^#/, "");
     document.querySelectorAll(".nav-item").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + ruta));
     if (ruta === "/saioa") {
-      EUSsaio.martxanJarri(host, { n: 10 });
+      EUSsaio.martxanJarri(host, { n: 10, paradigma: getParadigma() });
     } else {
       renderHasiera(host);
     }
