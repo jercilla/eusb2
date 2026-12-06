@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="eu" data-gaia="argia">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f6df6">
+  <title>Euskara B2.2 — Aditzak</title>
+  <meta name="description" content="Euskara B2.2: aditz indikatiboaren ariketa azkarrak, azalpenekin.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Eus B2.2 <small>Aditzak</small></span>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="gaiaBtn" aria-label="Gaia aldatu" title="Gaia aldatu">🌙</button>
+  </header>
+
+  <main id="view"><!-- bistak hemen --></main>
+
+  <nav class="bottomnav">
+    <a class="nav-item" href="#/hasiera"><span class="nav-ikur">🏠</span>Hasiera</a>
+    <a class="nav-item" href="#/saioa"><span class="nav-ikur">✏️</span>Saioa</a>
+  </nav>
+
+  <!-- datuak (JS global gisa; fetch gabe, GitHub Pages / file:// bateragarri) -->
+  <script src="data/aditzak.js"></script>
+  <script src="data/ariketak.js"></script>
+  <!-- logika -->
+  <script src="assets/progress.js"></script>
+  <script src="assets/saioa.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

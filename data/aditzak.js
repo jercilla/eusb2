@@ -1,0 +1,78 @@
+/* Euskara B2.2 — Aditz indikatiboaren paradigmak (datu kuratuak).
+ * Iturria: ikastaroko PDFak (002__aditz_trinkoak_Nor.pdf,
+ * 002__aditz_trinkoak_nor_nork_.pdf) eta laguntzaile estandarra (*edun).
+ * Forma guztiak PDFetatik egiaztatuak. Datuak JS global gisa (fetch gabe).
+ */
+window.ADITZAK = {
+  modua: "Indikatiboa",
+  // Pertsona-etiketak paradigma motaren arabera.
+  pertsonak: {
+    "NOR":      ["ni", "hi", "hura", "gu", "zu", "zuek", "haiek"],
+    "NOR-NORK": ["nik", "hik", "hark", "guk", "zuk", "zuek", "haiek"]
+  },
+  // Mailak zailtasunaren arabera ordenatuta (maila: 1etik gorakoa).
+  mailak: [
+    {
+      id: "trinko-nor-oraina", maila: 1, paradigma: "NOR", denbora: "Oraina",
+      izena: "Aditz trinkoak · NOR · Oraina",
+      laburpena: "Orainaldiko trinkoak: nor naiz, nor dator…",
+      aditzak: [
+        { aditza: "izan",   formak: ["naiz", "haiz", "da", "gara", "zara", "zarete", "dira"] },
+        { aditza: "etorri", formak: ["nator", "hator", "dator", "gatoz", "zatoz", "zatozte", "datoz"] },
+        { aditza: "joan",   formak: ["noa", "hoa", "doa", "goaz", "zoaz", "zoazte", "doaz"] },
+        { aditza: "ibili",  formak: ["nabil", "habil", "dabil", "gabiltza", "zabiltza", "zabiltzate", "dabiltza"] },
+        { aditza: "egon",   formak: ["nago", "hago", "dago", "gaude", "zaude", "zaudete", "daude"] }
+      ]
+    },
+    {
+      id: "trinko-nor-lehena", maila: 2, paradigma: "NOR", denbora: "Lehena",
+      izena: "Aditz trinkoak · NOR · Lehena",
+      laburpena: "Lehenaldiko trinkoak: nor nintzen, nor zetorren…",
+      aditzak: [
+        { aditza: "izan",   formak: ["nintzen", "hintzen", "zen", "ginen", "zinen", "zineten", "ziren"] },
+        { aditza: "etorri", formak: ["nentorren", "hentorren", "zetorren", "gentozen", "zentozen", "zentozten", "zetozen"] },
+        { aditza: "joan",   formak: ["nindoan", "hindoan", "zihoan", "gindoazen", "zindoazen", "zindoazten", "zihoazen"] },
+        { aditza: "ibili",  formak: ["nenbilen", "henbilen", "zebilen", "genbiltzan", "zenbiltzan", "zenbiltzaten", "zebiltzan"] },
+        { aditza: "egon",   formak: ["nengoen", "hengoen", "zegoen", "geunden", "zeunden", "zeundeten", "zeuden"] }
+      ]
+    },
+    {
+      id: "trinko-nornork-oraina", maila: 3, paradigma: "NOR-NORK", denbora: "Oraina",
+      izena: "Aditz trinkoak · NOR-NORK · Oraina",
+      laburpena: "Orainaldiko trinko iragankorrak (nor = hura): nik dakit…",
+      aditzak: [
+        { aditza: "eraman", formak: ["daramat", "daramak", "darama", "daramagu", "daramazu", "daramazue", "daramate"] },
+        { aditza: "ekarri", formak: ["dakart", "dakark", "dakar", "dakargu", "dakarzu", "dakarzue", "dakarte"] },
+        { aditza: "jakin",  formak: ["dakit", "dakik", "daki", "dakigu", "dakizu", "dakizue", "dakite"] },
+        { aditza: "eduki",  formak: ["daukat", "daukak", "dauka", "daukagu", "daukazu", "daukazue", "daukate"] }
+      ]
+    },
+    {
+      id: "trinko-nornork-lehena", maila: 4, paradigma: "NOR-NORK", denbora: "Lehena",
+      izena: "Aditz trinkoak · NOR-NORK · Lehena",
+      laburpena: "Lehenaldiko trinko iragankorrak (nor = hura): nik nekien…",
+      aditzak: [
+        { aditza: "eraman", formak: ["neraman", "heraman", "zeraman", "generaman", "zeneraman", "zeneramaten", "zeramaten"] },
+        { aditza: "ekarri", formak: ["nekarren", "hekarren", "zekarren", "genekarren", "zenekarren", "zenekarten", "zekarten"] },
+        { aditza: "jakin",  formak: ["nekien", "hekien", "zekien", "genekien", "zenekien", "zenekiten", "zekiten"] },
+        { aditza: "eduki",  formak: ["neukan", "heukan", "zeukan", "geneukan", "zeneukan", "zeneukaten", "zeukaten"] }
+      ]
+    },
+    {
+      id: "lagun-nornork-oraina", maila: 5, paradigma: "NOR-NORK", denbora: "Oraina",
+      izena: "Aditz laguntzailea · NOR-NORK · Oraina",
+      laburpena: "*edun laguntzailea, orainaldia (nor = hura): nik dut…",
+      aditzak: [
+        { aditza: "*edun", formak: ["dut", "duk", "du", "dugu", "duzu", "duzue", "dute"] }
+      ]
+    },
+    {
+      id: "lagun-nornork-lehena", maila: 6, paradigma: "NOR-NORK", denbora: "Lehena",
+      izena: "Aditz laguntzailea · NOR-NORK · Lehena",
+      laburpena: "*edun laguntzailea, lehenaldia (nor = hura): nik nuen…",
+      aditzak: [
+        { aditza: "*edun", formak: ["nuen", "huen", "zuen", "genuen", "zenuen", "zenuten", "zuten"] }
+      ]
+    }
+  ]
+};

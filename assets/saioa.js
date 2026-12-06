@@ -1,0 +1,222 @@
+/* saioa.js — quiz-saioaren motorra.
+ * A mota: forma aukeratu (ADITZAK tauletatik auto-sortua).
+ * B mota: esaldiko hutsunea (ARIKETAK, ikastaroko galdetegietatik).
+ * Biak aukera anitzeko, berehalako feedback-arekin eta azalpenekin. */
+(function (global) {
+  "use strict";
+
+  const A = global.ADITZAK || { mailak: [], pertsonak: {} };
+  const B = global.ARIKETAK || [];
+  const GAP = "⟨___⟩";
+
+  // ---- utils ----
+  const esc = (s) => (s == null ? "" : String(s)).replace(/[&<>"]/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const rnd = (n) => Math.floor(Math.random() * n);
+  const pick = (arr) => arr[rnd(arr.length)];
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const DENB = { "Oraina": "orainaldia", "Lehena": "lehenaldia" };
+
+  // ---- alderantzizko indizea: forma -> [{aditza, pertsona, denbora, paradigma}] ----
+  const INDEX = {};
+  (A.mailak || []).forEach(m => {
+    const pert = (A.pertsonak[m.paradigma] || []);
+    (m.aditzak || []).forEach(ad => {
+      (ad.formak || []).forEach((f, i) => {
+        const key = (f || "").toLowerCase();
+        (INDEX[key] = INDEX[key] || []).push({
+          aditza: ad.aditza, pertsona: pert[i] || "?",
+          denbora: m.denbora, paradigma: m.paradigma
+        });
+      });
+    });
+  });
+  function glosa(forma, verb) {
+    const hits = INDEX[(forma || "").toLowerCase()];
+    if (!hits || !hits.length) return null;
+    let h = hits[0];
+    if (verb) { const sv = hits.find(x => x.aditza === verb); if (sv) h = sv; }
+    return `${h.pertsona} · ${DENB[h.denbora] || h.denbora}`;
+  }
+
+  // ---- A mota: forma aukeratu ----
+  function sortuFormaGaldera(mailak) {
+    const m = pick(mailak);
+    const pert = A.pertsonak[m.paradigma] || [];
+    const ad = pick(m.aditzak);
+    const p = rnd(ad.formak.length);
+    const zuzena = ad.formak[p];
+
+    // distraktoreak: aditz bereko beste pertsonak (sinesgarriak).
+    const besteak = [];
+    ad.formak.forEach((f, i) => { if (i !== p && f.toLowerCase() !== zuzena.toLowerCase() && besteak.indexOf(f) < 0) besteak.push(f); });
+    const distr = shuffle(besteak).slice(0, 3);
+    const aukerak = shuffle([zuzena, ...distr]);
+
+    // azalpena
+    const okTxt = `<b>${esc(zuzena)}</b> = <i>${esc(ad.aditza)}</i> aditza, ${esc(m.paradigma)} ${DENB[m.denbora] || m.denbora}, <b>${esc(pert[p])}</b> pertsonarako.`;
+    const okerTxt = distr.map(f => {
+      const i = ad.formak.indexOf(f);
+      return `<b>${esc(f)}</b> → <b>${esc(pert[i])}</b> (ez <b>${esc(pert[p])}</b>).`;
+    });
+
+    return {
+      mota: "A", mailaId: m.id, mailaIzena: m.izena,
+      galdera: `Osatu <i>${esc(ad.aditza)}</i> aditza — ${esc(m.paradigma)}, ${DENB[m.denbora] || m.denbora}:`,
+      azpia: `<span class="pert-nabari">${esc(pert[p])}</span> → ?`,
+      aukerak, zuzena,
+      azalpena: { ok: okTxt, oker: okerTxt, mota: `A mota · ${esc(m.izena)}` }
+    };
+  }
+
+  // ---- B mota: esaldiko hutsunea ----
+  function esaldiHTML(esaldia) {
+    return esc(esaldia).replace(esc(GAP), '<span class="hutsunea">____</span>');
+  }
+  function sortuEsaldiGaldera(item) {
+    const okerrak = (item.aukerak || []).filter(o => o !== item.zuzena).map(o => {
+      const g = glosa(o);
+      return g ? `<b>${esc(o)}</b> → ${g}.` : `<b>${esc(o)}</b>: ez da forma egokia testuinguru honetan.`;
+    });
+    const gZ = glosa(item.zuzena);
+    return {
+      mota: "B", mailaId: "esaldiak", mailaIzena: "Esaldiak",
+      galdera: "Aukeratu hutsunea betetzen duen forma:",
+      azpia: `<span class="esaldi">${esaldiHTML(item.esaldia)}</span>`,
+      aukerak: shuffle(item.aukerak.slice()), zuzena: item.zuzena,
+      azalpena: {
+        ok: `<b>${esc(item.zuzena)}</b> da zuzena${gZ ? " (" + gZ + ")" : ""}.`,
+        oker: okerrak,
+        mota: item.iturria ? `B mota · ${esc(item.iturria)}` : "B mota"
+      }
+    };
+  }
+
+  // ---- saioa osatu: A eta B nahastuta ----
+  function sortuSaioa(n, mailak) {
+    mailak = (mailak && mailak.length) ? mailak : (A.mailak || []);
+    const galderak = [];
+    const bItems = shuffle(B);
+    const bKop = Math.min(Math.round(n * 0.4), bItems.length);  // ~% 40 B (eskuragarri bada)
+    for (let i = 0; i < bKop; i++) galderak.push(sortuEsaldiGaldera(bItems[i]));
+    while (galderak.length < n && mailak.length) galderak.push(sortuFormaGaldera(mailak));
+    return shuffle(galderak).slice(0, n);
+  }
+
+  // ---- render ----
+  const T = {
+    azalpena: "Azalpena", ezkutatu: "Azalpena ezkutatu", hurrengoa: "Hurrengoa",
+    amaitu: "Saioa amaitu", zuzena: "Ondo!", okerra: "Ez da zuzena",
+    emaitza: "Emaitza", beste: "Beste saio bat", hasierara: "Hasierara",
+    zuzenaHau: "Erantzun zuzena:"
+  };
+
+  function martxanJarri(host, opts) {
+    opts = opts || {};
+    const n = opts.n || 10;
+    const mailak = opts.mailak;
+    const galderak = sortuSaioa(n, mailak);
+    let idx = 0, zuzenak = 0;
+
+    function amaieraPantaila() {
+      EUSprog.gordeSaioa(galderak.length, zuzenak);
+      const pct = galderak.length ? Math.round(100 * zuzenak / galderak.length) : 0;
+      host.innerHTML = "";
+      const c = el("div", "card emaitza-card");
+      let marka = pct >= 80 ? "🎉" : pct >= 50 ? "👍" : "💪";
+      c.appendChild(el("div", "emaitza-marka", marka));
+      c.appendChild(el("h2", null, T.emaitza));
+      c.appendChild(el("div", "emaitza-zbk", `${zuzenak} / ${galderak.length}`));
+      c.appendChild(el("div", "emaitza-pct", `% ${pct}`));
+      const acts = el("div", "saio-actions");
+      const berriz = el("button", "btn btn-primary", T.beste);
+      const home = el("button", "btn btn-ghost", T.hasierara);
+      berriz.onclick = () => martxanJarri(host, opts);
+      home.onclick = () => { location.hash = "#/hasiera"; };
+      acts.appendChild(berriz); acts.appendChild(home);
+      c.appendChild(acts);
+      host.appendChild(c);
+    }
+
+    function erakutsi() {
+      if (idx >= galderak.length) return amaieraPantaila();
+      const q = galderak[idx];
+      host.innerHTML = "";
+
+      // progresioa
+      const prog = el("div", "progress-wrap");
+      const bar = el("div", "progress-bar");
+      const fill = el("div", "progress-fill");
+      fill.style.width = (100 * idx / galderak.length) + "%";
+      bar.appendChild(fill); prog.appendChild(bar);
+      prog.appendChild(el("div", "progress-txt", `${idx + 1} / ${galderak.length}`));
+      host.appendChild(prog);
+
+      const c = el("div", "card q-card");
+      c.appendChild(el("div", "q-mota", q.mota === "A" ? "Forma" : "Esaldia"));
+      c.appendChild(el("div", "q-galdera", q.galdera));
+      if (q.azpia) c.appendChild(el("div", "q-azpia", q.azpia));
+
+      const aukWrap = el("div", "aukerak");
+      const botoiak = [];
+      q.aukerak.forEach(a => {
+        const bt = el("button", "aukera", esc(a));
+        bt.onclick = () => erantzun(a, bt);
+        aukWrap.appendChild(bt); botoiak.push({ a, bt });
+      });
+      c.appendChild(aukWrap);
+
+      const feedback = el("div", "feedback");
+      c.appendChild(feedback);
+      host.appendChild(c);
+
+      let erantzunda = false;
+      function erantzun(aukera, bt) {
+        if (erantzunda) return;
+        erantzunda = true;
+        const ok = aukera === q.zuzena;
+        if (ok) zuzenak++;
+        EUSprog.gehituErantzuna(q.mailaId, q.mailaIzena, ok);
+        botoiak.forEach(o => {
+          o.bt.disabled = true;
+          if (o.a === q.zuzena) o.bt.classList.add("ondo");
+          else if (o.a === aukera) o.bt.classList.add("gaizki");
+        });
+        // feedback + azalpena
+        const emaitza = el("div", "feedback-emaitza " + (ok ? "ondo" : "gaizki"),
+          ok ? "✓ " + T.zuzena : "✗ " + T.okerra + " — " + T.zuzenaHau + " <b>" + esc(q.zuzena) + "</b>");
+        feedback.appendChild(emaitza);
+
+        const azalBtn = el("button", "btn btn-azal", T.azalpena);
+        const azalBox = el("div", "azalpena-box");
+        azalBox.style.display = "none";
+        let bistan = false;
+        azalBtn.onclick = () => {
+          bistan = !bistan;
+          azalBox.style.display = bistan ? "block" : "none";
+          azalBtn.textContent = bistan ? T.ezkutatu : T.azalpena;
+        };
+        azalBox.innerHTML =
+          `<div class="azal-ok">✓ ${q.azalpena.ok}</div>` +
+          (q.azalpena.oker && q.azalpena.oker.length
+            ? '<div class="azal-oker"><div class="azal-izen">Zergatik ez besteak:</div>'
+              + q.azalpena.oker.map(x => `<div class="azal-lerro">✗ ${x}</div>`).join("") + "</div>"
+            : "") +
+          `<div class="azal-mota">${q.azalpena.mota}</div>`;
+        feedback.appendChild(azalBtn);
+        feedback.appendChild(azalBox);
+
+        const azkena = idx === galderak.length - 1;
+        const hurr = el("button", "btn btn-primary btn-hurr", azkena ? T.amaitu : T.hurrengoa);
+        hurr.onclick = () => { idx++; erakutsi(); };
+        feedback.appendChild(hurr);
+        hurr.focus();
+      }
+    }
+
+    erakutsi();
+  }
+
+  global.EUSsaio = { martxanJarri, sortuSaioa, INDEX };
+})(window);

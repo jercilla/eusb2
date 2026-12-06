@@ -1,0 +1,160 @@
+/* Euskara B2.2 — estiloa. Mobile-first, gai argia/iluna. */
+:root {
+  --bg: #f4f6fb; --surface: #ffffff; --surface-2: #eef1f8;
+  --text: #1b2030; --muted: #5b6377; --border: #e2e6f0;
+  --brand: #2f6df6; --brand-2: #1e4fd0; --brand-soft: #e7f0ff;
+  --ok: #1aa260; --ok-soft: #e4f6ec; --bad: #e0443e; --bad-soft: #fdeceb;
+  --warn: #e6a000; --shadow: 0 2px 10px rgba(20,30,60,.07);
+  --radius: 16px; --radius-sm: 11px; --max: 680px;
+}
+:root[data-gaia="iluna"] {
+  --bg: #11141c; --surface: #1a1f2b; --surface-2: #222838;
+  --text: #eef1f8; --muted: #9aa3ba; --border: #2b3242;
+  --brand: #5b8bff; --brand-2: #6f9bff; --brand-soft: #1e2740;
+  --ok: #3ccb84; --ok-soft: #16331f; --bad: #ff6b63; --bad-soft: #351714;
+  --warn: #f0b429; --shadow: 0 2px 14px rgba(0,0,0,.35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%; padding-bottom: 76px;
+}
+b { font-weight: 700; } i { font-style: italic; }
+
+/* ---- topbar ---- */
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .6rem;
+  padding: .7rem 1rem; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.topbar .brand { font-weight: 800; letter-spacing: .2px; }
+.topbar .brand small { font-weight: 600; color: var(--muted); margin-left: .35rem; }
+.topbar .spacer { flex: 1; }
+.icon-btn {
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  width: 40px; height: 40px; border-radius: 12px; font-size: 1.1rem; cursor: pointer;
+}
+.icon-btn:active { transform: scale(.95); }
+
+/* ---- layout ---- */
+main { max-width: var(--max); margin: 0 auto; padding: 1rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1rem 1.1rem; margin: 1rem 0; box-shadow: var(--shadow);
+}
+.card-izen { font-weight: 700; margin-bottom: .7rem; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .5px; }
+
+/* ---- botones ---- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  border: 1px solid transparent; border-radius: var(--radius-sm); padding: .7rem 1.1rem;
+  font-size: 1rem; font-weight: 700; cursor: pointer; background: var(--surface-2); color: var(--text);
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-2); }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.btn-sm { padding: .45rem .8rem; font-size: .9rem; font-weight: 600; }
+.btn-handi { width: 100%; padding: 1rem; font-size: 1.15rem; margin-top: .4rem; }
+.btn-azal { background: var(--brand-soft); color: var(--brand-2); border-color: transparent; font-size: .92rem; padding: .55rem .9rem; }
+.btn-hurr { width: 100%; margin-top: .3rem; }
+
+/* ---- hero ---- */
+.hero { text-align: center; padding: 1.4rem .5rem .4rem; }
+.hero-kicker { color: var(--brand); font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 .3rem; }
+.hero-izen { font-size: 2.1rem; margin: 0 0 .5rem; font-weight: 800; }
+.hero-azpi { color: var(--muted); margin: 0 auto 1rem; max-width: 34ch; }
+
+/* ---- stats ---- */
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; margin: 1rem 0; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .9rem; text-align: center; box-shadow: var(--shadow); }
+.stat-balio { font-size: 1.7rem; font-weight: 800; color: var(--brand); }
+.stat-etiketa { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
+
+/* ---- sparkline ---- */
+.spark { display: block; }
+.spark-line { stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.spark-dots circle { fill: var(--brand); }
+
+/* ---- mailak ---- */
+.maila-row { display: flex; align-items: center; gap: .6rem; padding: .35rem 0; }
+.maila-izen { flex: 0 0 42%; font-size: .85rem; }
+.maila-bar { flex: 1; height: 8px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.maila-fill { height: 100%; width: 0; background: var(--muted); border-radius: 6px; transition: width .4s; }
+.maila-fill.ona { background: var(--ok); } .maila-fill.erdi { background: var(--warn); } .maila-fill.txar { background: var(--bad); }
+.maila-pct { flex: 0 0 48px; text-align: right; font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.foot { text-align: center; margin: 1.5rem 0 .5rem; }
+
+/* ---- progresioa (saioan) ---- */
+.progress-wrap { display: flex; align-items: center; gap: .7rem; margin: .3rem 0 .2rem; }
+.progress-bar { flex: 1; height: 8px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--brand); border-radius: 6px; transition: width .35s; }
+.progress-txt { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* ---- galdera-txartela ---- */
+.q-card { padding: 1.2rem 1.1rem; }
+.q-mota { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .6px;
+  color: var(--brand-2); background: var(--brand-soft); padding: .2rem .6rem; border-radius: 999px; margin-bottom: .7rem; }
+.q-galdera { font-size: 1.12rem; font-weight: 600; margin-bottom: .5rem; }
+.q-azpia { font-size: 1.05rem; color: var(--text); margin-bottom: 1rem; line-height: 1.6; }
+.pert-nabari { display: inline-block; background: var(--surface-2); border: 1px solid var(--border);
+  padding: .1rem .55rem; border-radius: 8px; font-weight: 800; }
+.q-azpia .esaldi { color: var(--text); }
+.hutsunea { display: inline-block; min-width: 54px; text-align: center; border-bottom: 3px solid var(--brand);
+  color: var(--brand); font-weight: 800; margin: 0 .15rem; }
+
+/* ---- aukerak ---- */
+.aukerak { display: grid; gap: .6rem; margin-top: .3rem; }
+.aukera {
+  text-align: left; padding: .85rem 1rem; border: 2px solid var(--border); background: var(--surface);
+  color: var(--text); border-radius: var(--radius-sm); font-size: 1.05rem; font-weight: 600; cursor: pointer;
+}
+.aukera:hover:not(:disabled) { border-color: var(--brand); background: var(--brand-soft); }
+.aukera:disabled { cursor: default; opacity: 1; }
+.aukera.ondo { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.aukera.gaizki { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+
+/* ---- feedback + azalpena ---- */
+.feedback { margin-top: 1rem; display: flex; flex-direction: column; gap: .7rem; }
+.feedback-emaitza { font-weight: 700; padding: .6rem .8rem; border-radius: var(--radius-sm); }
+.feedback-emaitza.ondo { background: var(--ok-soft); color: var(--ok); }
+.feedback-emaitza.gaizki { background: var(--bad-soft); color: var(--bad); }
+.azalpena-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .9rem; font-size: .95rem; }
+.azal-ok { color: var(--text); margin-bottom: .6rem; }
+.azal-oker { border-top: 1px dashed var(--border); padding-top: .55rem; }
+.azal-izen { font-size: .78rem; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: .35rem; }
+.azal-lerro { color: var(--muted); padding: .12rem 0; }
+.azal-mota { margin-top: .6rem; font-size: .75rem; color: var(--muted); opacity: .8; }
+
+/* ---- emaitza-pantaila ---- */
+.emaitza-card { text-align: center; padding: 2rem 1.1rem; }
+.emaitza-marka { font-size: 3rem; }
+.emaitza-zbk { font-size: 2.4rem; font-weight: 800; color: var(--brand); margin-top: .4rem; }
+.emaitza-pct { color: var(--muted); font-size: 1.1rem; margin-bottom: 1.2rem; }
+.saio-actions { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
+.saio-actions .btn { flex: 1; min-width: 140px; }
+
+/* ---- bottom nav ---- */
+.bottomnav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; display: flex;
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: .3rem .3rem calc(.3rem + env(safe-area-inset-bottom, 0px));
+}
+.nav-item {
+  flex: 1; text-align: center; text-decoration: none; color: var(--muted);
+  font-size: .72rem; padding: .35rem 0; border-radius: 10px;
+}
+.nav-item .nav-ikur { display: block; font-size: 1.3rem; line-height: 1.2; }
+.nav-item.active { color: var(--brand); font-weight: 700; }
+
+/* ---- escritorio ---- */
+@media (min-width: 900px) {
+  body { padding-bottom: 0; }
+  .stat-grid { grid-template-columns: repeat(4, 1fr); }
+  .bottomnav {
+    position: sticky; top: 57px; max-width: var(--max); margin: 1rem auto -0.5rem; border: 1px solid var(--border);
+    border-radius: 999px; padding: .3rem; bottom: auto;
+  }
+  .nav-item { padding: .4rem 0; }
+}
