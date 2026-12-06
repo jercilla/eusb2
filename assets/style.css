@@ -127,6 +127,25 @@ main { max-width: var(--max); margin: 0 auto; padding: 1rem; }
 .azal-lerro { color: var(--muted); padding: .12rem 0; }
 .azal-mota { margin-top: .6rem; font-size: .75rem; color: var(--muted); opacity: .8; }
 
+/* ---- esaldi markatua + legenda ---- */
+.azal-esaldi-wrap { margin: .3rem 0 .7rem; }
+.azal-esaldi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: .7rem .8rem; line-height: 1.9; margin-bottom: .55rem; }
+.mk { border-radius: 6px; padding: .04rem .3rem; font-weight: 700; white-space: nowrap; }
+.mk-aditza { background: var(--brand-soft); color: var(--brand-2); box-shadow: inset 0 -2px 0 var(--brand); }
+.mk-subjektua { background: #e9f7ee; color: #1a7a46; }
+.mk-osagarria { background: #fdf0e3; color: #a85b14; }
+.mk-zehar-osagarria { background: #efeafc; color: #6a44c7; }
+.mk-denbora { background: #fdeaf0; color: #b03063; }
+:root[data-gaia="iluna"] .mk-subjektua { background: #15321f; color: #5fd08c; }
+:root[data-gaia="iluna"] .mk-osagarria { background: #3a2710; color: #e5a862; }
+:root[data-gaia="iluna"] .mk-zehar-osagarria { background: #241a3d; color: #b49bf0; }
+:root[data-gaia="iluna"] .mk-denbora { background: #371623; color: #ef87ad; }
+.azal-legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+.azal-legenda li { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; font-size: .85rem; }
+.lg-rol { font-size: .72rem; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+.lg-ohar { color: var(--text); }
+
 /* ---- galdera-oina: ID + akatsa jakinarazi ---- */
 .q-foot { display: flex; align-items: center; gap: .6rem; margin-top: 1rem; padding-top: .7rem; border-top: 1px solid var(--border); }
 .q-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .74rem; color: var(--muted); background: var(--surface-2); padding: .12rem .45rem; border-radius: 6px; }

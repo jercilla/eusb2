@@ -8,8 +8,14 @@
   const A = global.ADITZAK || { mailak: [], pertsonak: {} };
   const B = global.ARIKETAK || [];
   const ZUZ = global.ZUZENKETAK || {};     // akatsen zuzenketak (ID bidez)
+  const MRK = global.MARKAK || {};          // esaldietako aztarnak (ID bidez)
   const REPO = "jercilla/eusb2";            // GitHub repo-a (akatsak jakinarazteko)
   const GAP = "⟨___⟩";
+  const NUM = {                             // pertsona → numeroa
+    ni: "singularra", hi: "singularra", hura: "singularra", gu: "plurala",
+    zu: "singularra", zuek: "plurala", haiek: "plurala",
+    nik: "singularra", hik: "singularra", hark: "singularra", guk: "plurala", zuk: "singularra"
+  };
 
   // ---- utils ----
   const esc = (s) => (s == null ? "" : String(s)).replace(/[&<>"]/g,
@@ -34,12 +40,39 @@
       });
     });
   });
-  function glosa(forma, verb) {
+  function glosaObj(forma, verb) {
     const hits = INDEX[(forma || "").toLowerCase()];
     if (!hits || !hits.length) return null;
     let h = hits[0];
     if (verb) { const sv = hits.find(x => x.aditza === verb); if (sv) h = sv; }
-    return `${h.pertsona} · ${DENB[h.denbora] || h.denbora}`;
+    return h;
+  }
+  function glosa(forma, verb) {
+    const h = glosaObj(forma, verb);
+    return h ? `${h.pertsona} · ${DENB[h.denbora] || h.denbora}` : null;
+  }
+
+  // Esaldia OSATUTA markatu: hutsunea erantzunarekin + aztarnak nabarmenduta.
+  function markatu(esaldia, zuzena, denbInfo, userMarks) {
+    let nodes = [];
+    esaldia.split(GAP).forEach((p, i) => {
+      if (i) nodes.push({ t: zuzena, m: "aditza", o: denbInfo });
+      if (p) nodes.push(p);
+    });
+    (userMarks || []).forEach(mk => {
+      for (let i = 0; i < nodes.length; i++) {
+        if (typeof nodes[i] === "string" && nodes[i].indexOf(mk.t) >= 0) {
+          const s = nodes[i], j = s.indexOf(mk.t);
+          nodes.splice(i, 1, s.slice(0, j), { t: mk.t, m: mk.m, o: mk.o }, s.slice(j + mk.t.length));
+          break;
+        }
+      }
+    });
+    const html = nodes.map(n => typeof n === "string"
+      ? esc(n)
+      : `<span class="mk mk-${esc(n.m)}">${esc(n.t)}</span>`).join("");
+    const legenda = nodes.filter(n => typeof n !== "string").map(n => ({ t: n.t, m: n.m, o: n.o }));
+    return { html, legenda };
   }
 
   // ---- ID eta akatsen jakinarazpena ----
@@ -108,15 +141,24 @@
       const g = glosa(o);
       return g ? `<b>${esc(o)}</b> → ${g}.` : `<b>${esc(o)}</b>: ez da forma egokia testuinguru honetan.`;
     });
-    const gZ = glosa(zuzena);
+    const go = glosaObj(zuzena);
+    const gZ = go ? `${go.pertsona} · ${DENB[go.denbora] || go.denbora}` : null;
+    const denbInfo = go
+      ? [go.pertsona, NUM[go.pertsona], DENB[go.denbora] || go.denbora].filter(Boolean).join(" · ")
+      : "bete da";
+    // esaldi markatua (azalpenerako): hutsunea beteta + aztarnak
+    const userMarks = (MRK[item.id] && MRK[item.id].markak) || [];
+    const markatua = markatu(esaldia, zuzena, denbInfo, userMarks);
+
     const q = {
       id: item.id, mota: "B", mailaId: "esaldiak", mailaIzena: "Esaldiak",
       testua: esaldia.replace(GAP, "____"),
       galdera: "Aukeratu hutsunea betetzen duen forma:",
-      azpia: `<span class="esaldi">${esaldiHTML(esaldia)}</span>`,
+      azpia: `<span class="esaldi">${esaldiHTML(esaldia)}</span>`,     // garbia (galderarako)
       aukerak: shuffle(aukerak), zuzena: zuzena,
       azalpena: {
         ok: `<b>${esc(zuzena)}</b> da zuzena${gZ ? " (" + gZ + ")" : ""}.`,
+        markatua: markatua,                                            // osatua + markak (azalpenerako)
         oker: okerrak,
         mota: item.iturria ? `B mota · ${esc(item.iturria)}` : "B mota"
       }
@@ -245,8 +287,23 @@
           azalBox.style.display = bistan ? "block" : "none";
           azalBtn.textContent = bistan ? T.ezkutatu : T.azalpena;
         };
+        const mk = q.azalpena.markatua;
+        const mkHtml = mk
+          ? `<div class="azal-esaldi-wrap">
+               <div class="azal-izen">Esaldia osatuta</div>
+               <div class="azal-esaldi">${mk.html}</div>`
+            + (mk.legenda && mk.legenda.length
+               ? '<ul class="azal-legenda">' + mk.legenda.map(l =>
+                   `<li><span class="mk mk-${esc(l.m)}">${esc(l.t)}</span>`
+                   + `<span class="lg-rol">${esc(l.m)}</span>`
+                   + (l.o ? `<span class="lg-ohar">${esc(l.o)}</span>` : "") + "</li>").join("")
+                 + "</ul>"
+               : "")
+            + "</div>"
+          : "";
         azalBox.innerHTML =
           `<div class="azal-ok">✓ ${q.azalpena.ok}</div>` +
+          mkHtml +
           (q.azalpena.oker && q.azalpena.oker.length
             ? '<div class="azal-oker"><div class="azal-izen">Zergatik ez besteak:</div>'
               + q.azalpena.oker.map(x => `<div class="azal-lerro">✗ ${x}</div>`).join("") + "</div>"
