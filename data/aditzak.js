@@ -9,6 +9,7 @@ window.ADITZAK = {
   pertsonak: {
     "NOR":           ["ni", "hi", "hura", "gu", "zu", "zuek", "haiek"],
     "NOR-NORK":      ["nik", "hik", "hark", "guk", "zuk", "zuek", "haiek"],
+    "NOR-NORI":      ["niri", "hiri", "hari", "guri", "zuri", "zuei", "haiei"],
     "NOR-NORI-NORK": ["nik", "hik", "hark", "guk", "zuk", "zuek", "haiek"]
   },
   // Mailak zailtasunaren arabera ordenatuta (maila: 1etik gorakoa).
@@ -80,7 +81,25 @@ window.ADITZAK = {
       ]
     },
     {
-      id: "lagun-norinornork-oraina", maila: 7, paradigma: "NOR-NORI-NORK", denbora: "Oraina",
+      id: "lagun-nori-oraina", maila: 7, paradigma: "NOR-NORI", denbora: "Oraina",
+      argibidea: "nor: hura",
+      izena: "Aditz laguntzailea · NOR-NORI · Oraina",
+      laburpena: "izan + nori, orainaldia (nor = hura): niri zait…",
+      aditzak: [
+        { aditza: "izan (zait)", formak: ["zait", "zaik", "zaio", "zaigu", "zaizu", "zaizue", "zaie"] }
+      ]
+    },
+    {
+      id: "lagun-nori-lehena", maila: 8, paradigma: "NOR-NORI", denbora: "Lehena",
+      argibidea: "nor: hura",
+      izena: "Aditz laguntzailea · NOR-NORI · Lehena",
+      laburpena: "izan + nori, lehenaldia (nor = hura): niri zitzaidan…",
+      aditzak: [
+        { aditza: "izan (zitzaion)", formak: ["zitzaidan", "zitzaikan", "zitzaion", "zitzaigun", "zitzaizun", "zitzaizuen", "zitzaien"] }
+      ]
+    },
+    {
+      id: "lagun-norinornork-oraina", maila: 9, paradigma: "NOR-NORI-NORK", denbora: "Oraina",
       argibidea: "nor: hura, nori: hari",
       izena: "Aditz laguntzailea · NOR-NORI-NORK · Oraina",
       laburpena: "*edun + nori, orainaldia (nor = hura, nori = hari): nik diot…",
@@ -89,7 +108,7 @@ window.ADITZAK = {
       ]
     },
     {
-      id: "lagun-norinornork-lehena", maila: 8, paradigma: "NOR-NORI-NORK", denbora: "Lehena",
+      id: "lagun-norinornork-lehena", maila: 10, paradigma: "NOR-NORI-NORK", denbora: "Lehena",
       argibidea: "nor: hura, nori: hari",
       izena: "Aditz laguntzailea · NOR-NORI-NORK · Lehena",
       laburpena: "*edun + nori, lehenaldia (nor = hura, nori = hari): nik nion…",
